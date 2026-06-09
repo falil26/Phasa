@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช็คชื่อเข้าเรียนด้วยตัวเองสำหรับนักศึกษา</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-orange: #FF6B00;
+            --secondary-gold: #FFB800;
+            --light-bg: #fdfbf7;
+            --card-bg: #ffffff;
+            --text-main: #2b2b2b;
+            --text-muted: #6c757d;
+            --success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-main);
+            padding: 25px 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        /* ส่วนหัวแบนเนอร์ */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-gold));
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(255, 107, 0, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            margin-top: 8px;
+        }
+
+        /* ฟอร์มสไตล์การ์ด */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--primary-orange);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #fff0e6;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            background-color: #fbfbfb;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.12);
+        }
+
+        /* ปุ่มกดเช็คชื่อ */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-orange), #ff7a1a);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        .btn-submit:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ประวัติการเช็คชื่อการ์ดด้านล่าง */
+        .log-card {
+            background: #ffffff;
+            border-left: 6px solid var(--success);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-top: 15px;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .log-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .badge-success {
+            background-color: rgba(40, 167, 69, 0.12);
+            color: var(--success);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* ตัวโหลดหมุนๆ */
+        .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* รองรับขนาดหน้าจอมือถือแบบ Responsive */
+        @media (max-width: 576px) {
+            body { padding: 12px 8px; }
+            .card { padding: 20px 15px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            .log-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fa-solid fa-location-dot"></i> Student Self Check-In</h1>
+        <p>ระบบเช็คชื่อเข้าเรียนและบันทึกพิกัดอัตโนมัติประจำสถาบัน</p>
+    </header>
+
+    <form id="checkInForm" class="card">
+        <div class="section-title">
+            <i class="fa-solid fa-graduation-cap"></i> ข้อมูลรายวิชาและการสอน
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="subject">ชื่อวิชา</label>
+                <input type="text" id="subject" placeholder="เช่น เทคโนโลยีสารสนเทศ" required>
+            </div>
+            <div class="form-group">
+                <label for="teacher">ชื่ออาจารย์ผู้สอน</label>
+                <input type="text" id="teacher" placeholder="เช่น อ.ดร.สมชาย ใจดี" required>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <i class="fa-solid fa-user-gear"></i> ข้อมูลประจำตัวนักศึกษา
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="studentId">รหัสนักศึกษา</label>
+                <input type="text" id="studentId" placeholder="เช่น 66300012-3" required>
+            </div>
+            <div class="form-group">
+                <label for="studentName">ชื่อ-นามสกุล ของตัวเอง</label>
+                <input type="text" id="studentName" placeholder="เช่น นายสมศักดิ์ รักดี" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="roomInfo">ห้อง / ชั้น / เลขที่</label>
+            <input type="text" id="roomInfo" placeholder="เช่น ห้อง 502 / ชั้น 5 / เลขที่ 12" required>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn-submit">
+            <div class="spinner" id="spinner"></div>
+            <span id="btnText"><i class="fa-solid fa-id-card-clip"></i> กดเช็คชื่อเข้าเรียนทันที</span>
+        </button>
+    </form>
+
+    <div id="logsContainer" style="display: none; margin-top: 30px;">
+        <h3 style="font-size: 1.1rem; color: #495057; margin-bottom: 12px; font-weight: 600;">
+            <i class="fa-solid fa-receipt" style="color: var(--primary-orange);"></i> ประวัติการเช็คชื่อสำเร็จในเซสชันนี้
+        </h3>
+        <div id="logList"></div>
+    </div>
+</div>
+
+<script>
+    // 🔗 สำคัญมาก: นำ URL ที่ได้จากการ Deploy Web App บน Apps Script มาวางตรงนี้ครับ
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDK8XABC133ckoCh_q_zEiL6vtONLSzgXXvTbvqQjGNXfoyJyyDl9jZpkP8uDOx-H9wQ/exec";
+
+    // ตัวแปรสมมุติตำแหน่งพิกัดสถาบัน/ห้องเรียนเพื่อใช้คำนวณระยะห่าง (ข้อ 3)
+    // ตรงนี้หากต้องการเปลี่ยนจุดอ้างอิง สามารถแก้เป็น ละติจูด, ลองจิจูด ของห้องเรียนจริงได้เลยครับ
+    const COLLEGE_LAT = 16.4322; 
+    const COLLEGE_LON = 102.8231;
+
+    document.getElementById('checkInForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const btnSubmit = document.getElementById('btnSubmit');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+
+        // ล็อคปุ่มไม่ให้กดซ้ำระหว่างส่งข้อมูล
+        btnSubmit.disabled = true;
+        spinner.style.display = 'block';
+        btnText.innerText = 'ระบบกำลังตรวจสอบพิกัดและบันทึกเวลา...';
+
+        // 1. ดึงวันเวลาอัตโนมัติ ณ จังหวะที่กดปุ่ม (Automated Timestamp)
+        const now = new Date();
+        const timestampStr = now.toLocaleDateString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        }) + ' | ' + now.toLocaleTimeString('th-TH') + ' น.';
+
+        // 2. เรียกใช้งาน Geolocation API เพื่อดึงพิกัดตามเงื่อนไขข้อ 3
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const locationText = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+                    
+                    // คำนวณระยะห่างจากห้องเรียนสถาบันอ้างอิงด้วยสูตร Haversine
+                    const distance = calculateDistance(lat, lon, COLLEGE_LAT, COLLEGE_LON);
+                    const distanceText = `${distance.toFixed(0)} เมตร`;
+
+                    // นำข้อมูลทั้งหมดไปส่งต่อฝั่งเซิร์ฟเวอร์
+                    sendDataToSheet(timestampStr, locationText, distanceText);
+                },
+                function(error) {
+                    // กรณีนักศึกษาปิด GPS หรือปฏิเสธสิทธิ์ดึงพิกัด
+                    console.warn("Geolocation error, recording default text.");
+                    sendDataToSheet(timestampStr, "ไม่ได้เปิดแชร์พิกัด", "ไม่สามารถคำนวณได้");
+                },
+                { enableHighAccuracy: true, timeout: 6000 }
+            );
+        } else {
+            sendDataToSheet(timestampStr, "บราวเซอร์ไม่รองรับ GPS", "ไม่สามารถคำนวณได้");
+        }
+    });
+
+    // ฟังก์ชันยิงข้อมูลข้ามไปยัง Google Apps Script หลังบ้าน
+    function sendDataToSheet(timestamp, location, distance) {
+        const payload = {
+            timestamp: timestamp,
+            subject: document.getElementById('subject').value,
+            teacher: document.getElementById('teacher').value,
+            studentId: document.getElementById('studentId').value,
+            studentName: document.getElementById('studentName').value,
+            roomInfo: document.getElementById('roomInfo').value,
+            location: location,
+            distance: distance
+        };
+
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // ตั้งโหมดเลี่ยง CORS เพื่อส่งไปยัง Google Server ได้โดยตรงและทำงานเสร็จสิ้น
+            cache: 'no-cache',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            // เรียกฟังก์ชันแสดงการ์ดประวัติด้านล่างทันทีเมื่อกดบันทึกสำเร็จ
+            renderSuccessLog(payload);
+            alert('🎉 ระบบเช็คชื่อเข้าเรียนสำเร็จและจัดเก็บข้อมูลเรียบร้อยแล้ว!');
+            
+            // รีเซ็ตข้อมูลฟิลด์เฉพาะของนักศึกษา เพื่อให้ตัวฟอร์มพร้อมใช้งานครั้งถัดไป
+            document.getElementById('studentId').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('roomInfo').value = '';
+        })
+        .catch(err => {
+            console.error(err);
+            alert('❌ เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาตรวจสอบ URL Apps Script ของคุณ');
+        })
+        .finally(() => {
+            // ปลดบล็อคปุ่มกดให้กลับมาสถานะปกติ
+            const btnSubmit = document.getElementById('btnSubmit');
+            const spinner = document.getElementById('spinner');
+            const btnText = document.getElementById('btnText');
+            btnSubmit.disabled = false;
+            spinner.style.display = 'none';
+            btnText.innerHTML = '<i class="fa-solid fa-id-card-clip"></i> กดเช็คชื่อเข้าเรียนทันที';
+        });
+    }
+
+    // ฟังก์ชันสร้างการ์ดสรุปประวัติผลลัพธ์ยัดลง DOM (Logs Summary ตามข้อ 3)
+    function renderSuccessLog(data) {
+        const logsContainer = document.getElementById('logsContainer');
+        const logList = document.getElementById('logList');
+        
+        logsContainer.style.display = 'block';
+
+        const card = document.createElement('div');
+        card.className = 'log-card';
+        card.innerHTML = `
+            <div class="log-header">
+                <div><strong>${data.studentName}</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(${data.studentId})</span></div>
+                <span class="badge-success"><i class="fa-solid fa-circle-check"></i> เช็คชื่อสำเร็จ</span>
+            </div>
+            <div class="log-grid">
+                <div><span style="color:var(--text-muted)">วิชา:</span> ${data.subject}</div>
+                <div><span style="color:var(--text-muted)">อาจารย์:</span> ${data.teacher}</div>
+                <div><span style="color:var(--text-muted)">ห้อง/ชั้น/เลขที่:</span> ${data.roomInfo}</div>
+                <div><span style="color:var(--text-muted)">วันเวลา:</span> <span style="font-size:0.8rem; font-weight:500;">${data.timestamp}</span></div>
+                <div style="grid-column: span 2; background: #f8f9fa; padding: 6px 10px; border-radius: 6px; margin-top: 4px; display:flex; gap:15px; font-size:0.85rem;">
+                    <div><i class="fa-solid fa-map-pin" style="color:#dc3545"></i> พิกัด: <b>${data.location}</b></div>
+                    <div><i class="fa-solid fa-arrows-left-right" style="color:#007bff"></i> ห่างจากจุดตั้งต้น: <b>${data.distance}</b></div>
+                </div>
+            </div>
+        `;
+        // เอาการ์ดประวัติล่าสุดขึ้นมาโชว์ไว้บนสุดเสมอ
+        logList.insertBefore(card, logList.firstChild);
+    }
+
+    // ฟังก์ชันทางคณิตศาสตร์คำนวณระยะทางระหว่างพิกัด 2 จุดบนผิวโลก (สูตร Haversine) หน่วยเป็นเมตร
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371e3; // รัศมีโลกในหน่วยเมตร
+        const phi1 = lat1 * Math.PI / 180;
+        const phi2 = lat2 * Math.PI / 180;
+        const deltaPhi = (lat2 - lat1) * Math.PI / 180;
+        const deltaLambda = (lon2 - lon1) * Math.PI / 180;
+
+        const a = Math.sin(deltaPhi/2) * Math.sin(deltaPhi/2) +
+                  Math.cos(phi1) * Math.cos(phi2) *
+                  Math.sin(deltaLambda/2) * Math.sin(deltaLambda/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+        return R * c; // คืนค่าระยะห่างออกมาเป็นเมตร
+    }
+</script>
+
+</body>
+</html>
